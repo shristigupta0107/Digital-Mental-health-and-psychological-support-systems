@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources | Mental Health System</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Wellness Resources</h2>
+        <a href="dashboard.html" class="logout-btn">Back</a>
+    </nav>
+
+    <div class="resource-container">
+
+        <h3>Mental Health Guides & Exercises</h3>
+        <p>Explore articles, relaxation techniques, music & meditation videos.</p>
+
+        <div class="resource-grid" id="resourceBox">
+            <p style="text-align:center;">Loading resources...</p>
+        </div>
+
+    </div>
+
+<!-- ================== WORKING RESOURCES SCRIPT ================== -->
+<script>
+const staticResources = [
+    {
+        title: "✨ Stress Relief Techniques",
+        content: "Simple breathing & grounding exercises to calm your mind.",
+        link: "https://www.helpguide.org/articles/stress/stress-management.htm"
+    },
+    {
+        title: "🧘 Guided Meditation (10 Min)",
+        content: "Beginner friendly meditation to relax your mind.",
+        link: "https://www.youtube.com/watch?v=inpok4MKVLM"
+    },
+    {
+        title: "📘 Coping With Anxiety Guide",
+        content: "Learn practical & professional tips to handle anxiety.",
+        link: "https://www.mentalhealth.org.uk/explore-mental-health/anxiety"
+    },
+    {
+        title: "📈 Mood Improvement Tips",
+        content: "Scientifically proven ways to improve your mood.",
+        link: "https://www.healthline.com/health/how-to-improve-mood"
+    },
+    {
+        title: "❤️ Self Care Checklist",
+        content: "Daily self-care routine to maintain mental fitness.",
+        link: "https://www.mind.org.uk/information-support/tips-for-everyday-living/"
+    },
+    {
+        title: "🎧 Relaxing Music Playlist",
+        content: "Peaceful relaxing music playlist for stress relief.",
+        link: "https://www.youtube.com/watch?v=MkNeIUgNPQ8&list=PLvuh4QNgm6CwQ9S1Ry6j3TDIrKnBxKuX-"
+    }
+];
+
+async function loadResources(){
+    let box = document.getElementById("resourceBox");
+    box.innerHTML = "<p style='text-align:center;'>Loading resources...</p>";
+
+    let finalList = [...staticResources];
+
+    try{
+        const res = await fetch("http://localhost:5000/resources");
+        const data = await res.json();
+
+        if(data.resources){
+            finalList = [...staticResources, ...data.resources];
+        }
+
+    } catch(err){
+        console.log("Backend not available, showing only static resources");
+    }
+
+    box.innerHTML = "";
+
+    finalList.forEach(item => {
+        box.innerHTML += `
+            <div class="resource-card">
+                <h3>${item.title}</h3>
+                <p>${item.content}</p>
+                <a class="resource-btn" href="${item.link}" target="_blank">
+                    Open Resource
+                </a>
+            </div>
+        `;
+    });
+}
+
+loadResources();
+</script>
+
+</body>
+</html>

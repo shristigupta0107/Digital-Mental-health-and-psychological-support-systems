@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Support Chat | Mental Health System</title>
+
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h2>Support Chat</h2>
+
+        <a href="dashboard.html" class="logout-btn">
+            Back
+        </a>
+
+    </nav>
+
+    <div class="chat-container">
+
+        <!-- CHAT BOX -->
+
+        <div id="chatBox" class="chat-box">
+
+            <div class="bot-msg bubble">
+
+                Hello! I’m here to support you.
+                How are you feeling today?
+
+            </div>
+
+        </div>
+
+        <!-- ANALYSIS OUTPUT -->
+
+        <div class="analysis-box">
+
+            <h3 id="emotion">
+                Emotion: -
+            </h3>
+
+            <h3 id="risk">
+                Risk Level: -
+            </h3>
+
+            <h3 id="suggestion">
+                Suggestion: -
+            </h3>
+
+        </div>
+
+        <!-- INPUT -->
+
+        <div class="chat-input">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type your message..."
+            >
+
+            <!-- MIC BUTTON -->
+
+            <button id="micBtn" class="btn">
+
+                🎤
+
+            </button>
+
+            <!-- SEND BUTTON -->
+
+            <button id="sendBtn" class="btn">
+
+                Send
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+<script>
+
+const chatBox = document.getElementById("chatBox");
+
+const input = document.getElementById("userInput");
+
+const btn = document.getElementById("sendBtn");
+
+const micBtn = document.getElementById("micBtn");
+
+const emotionBox = document.getElementById("emotion");
+
+const riskBox = document.getElementById("risk");
+
+const suggestionBox = document.getElementById("suggestion");
+
+
+
+btn.addEventListener("click", sendMessage);
+
+input.addEventListener("keypress", function(e){
+
+    if(e.key === "Enter") sendMessage();
+
+});
+
+
+function addUserMessage(text){
+
+    chatBox.innerHTML += `
+
+    <div class="user-msg bubble">
+
+        ${text}
+
+    </div>
+
+    `;
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+
+
+
+function addBotMessage(text){
+
+    chatBox.innerHTML += `
+
+    <div class="bot-msg bubble">
+
+        ${text}
+
+    </div>
+
+    `;
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+
+// ---------------- SEND MESSAGE ---------------- //
+
+async function sendMessage(){
+
+    let msg = input.value.trim();
+
+    if(!msg) return;
+
+    addUserMessage(msg);
+
+    let username =
+        localStorage.getItem("username") || "guest";
+
+    try {
+
+        const res = await fetch(
+            "http://localhost:5000/chat",
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body: JSON.stringify({
+
+                    username: username,
+
+                    message: msg
+
+                })
+            }
+        );
+
+        const data = await res.json();
+
+        // BOT REPLY
+
+        addBotMessage(data.reply);
+
+        // EMOTION
+
+        emotionBox.innerText =
+            "Emotion: " + data.final_emotion;
+
+        // RISK
+
+        riskBox.innerText =
+            "Risk Level: " + data.risk;
+
+        // SUGGESTION
+
+        suggestionBox.innerText =
+            "Suggestion: " + data.suggestion;
+
+    }
+
+    catch(error){
+
+        addBotMessage(
+            "⚠️ Backend not running or connection failed."
+        );
+    }
+
+    input.value = "";
+}
+
+
+// ---------------- VOICE RECOGNITION ---------------- //
+
+const recognition =
+new webkitSpeechRecognition();
+
+recognition.lang = "en-US";
+
+recognition.continuous = false;
+
+recognition.interimResults = false;
+
+
+// MIC BUTTON CLICK
+
+micBtn.addEventListener("click", () => {
+
+    recognition.start();
+
+});
+
+
+// VOICE RESULT
+
+recognition.onresult = function(event){
+
+    const transcript =
+        event.results[0][0].transcript;
+
+    // INPUT BOX me text show karo
+
+    input.value = transcript;
+
+};
+
+
+// VOICE ERROR
+
+recognition.onerror = function(event){
+
+    alert("Voice recognition error: " + event.error);
+
+};
+
+</script>
+
+</body>
+
+</html>

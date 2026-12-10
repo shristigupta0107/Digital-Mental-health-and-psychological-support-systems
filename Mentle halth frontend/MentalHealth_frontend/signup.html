@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Mental Health Support System</title>
+
+    <link rel="stylesheet" href="static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Curved Header -->
+    <div class="header-curve">
+        <h1>Create Account</h1>
+        <p>Join us and start your wellbeing journey</p>
+    </div>
+
+    <!-- Signup Box -->
+    <div class="login-container">
+        <div class="login-box">
+
+            <form id="signupForm">
+
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullname" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirm" required>
+                </div>
+
+                <button class="btn">Sign Up</button>
+
+                <p class="extra">
+                    Already have an account?
+                    <a href="login.html">Login</a>
+                </p>
+
+            </form>
+
+        </div>
+    </div>
+
+
+<!-- ✅ Backend Connected Script -->
+<script>
+document.getElementById("signupForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    let fullname = document.getElementById("fullname").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let username = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value.trim();
+    let confirm = document.getElementById("confirm").value.trim();
+
+    if(password !== confirm){
+        alert("Passwords do not match!");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:5000/register",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json"},
+            body: JSON.stringify({ 
+                username: username,
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await res.json();
+
+        if(data.status === "ok"){
+            alert("Account created successfully!");
+            window.location.href = "login.html";
+        } else {
+            alert("User already exists or error occurred");
+        }
+
+    } catch (err){
+        alert("Backend not running or connection failed");
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Tracker | Mental Health System</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Mood Tracker</h2>
+        <a href="dashboard.html" class="logout-btn">Back</a>
+    </nav>
+
+    <div class="mood-container">
+
+        <h3>How are you feeling today?</h3>
+        <p>Select your current mood:</p>
+
+        <div class="mood-options">
+
+            <div class="mood" data-mood="Happy">😊 Happy</div>
+            <div class="mood" data-mood="Calm">😌 Calm</div>
+            <div class="mood" data-mood="Neutral">😐 Neutral</div>
+            <div class="mood" data-mood="Sad">😢 Sad</div>
+            <div class="mood" data-mood="Stressed">😖 Stressed</div>
+            <div class="mood" data-mood="Angry">😡 Angry</div>
+
+        </div>
+
+        <button class="btn save-mood">Save Mood</button>
+
+        <p id="statusMsg" class="status"></p>
+
+    </div>
+
+
+<!-- ✅ Backend Connected Script -->
+<script>
+let selectedMood = null;
+
+// Select mood
+document.querySelectorAll(".mood").forEach(mood => {
+    mood.addEventListener("click", function(){
+        document.querySelectorAll(".mood").forEach(m => m.classList.remove("selected"));
+        this.classList.add("selected");
+        selectedMood = this.dataset.mood;
+    });
+});
+
+// Save mood to backend
+document.querySelector(".save-mood").addEventListener("click", async ()=>{
+    if(!selectedMood){
+        alert("Please select a mood first!");
+        return;
+    }
+
+    let username = localStorage.getItem("username") || "guest";
+
+    try {
+        const res = await fetch("http://localhost:5000/save-mood",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json"},
+            body: JSON.stringify({ 
+                username: username,
+                mood: selectedMood 
+            })
+        });
+
+        const data = await res.json();
+
+        if(data.status === "ok"){
+            document.getElementById("statusMsg").innerText = "Mood Saved Successfully!";
+        } else {
+            document.getElementById("statusMsg").innerText = "Something went wrong!";
+        }
+
+    } catch(err){
+        document.getElementById("statusMsg").innerText = "Backend not running!";
+    }
+});
+</script>
+
+</body>
+</html>
