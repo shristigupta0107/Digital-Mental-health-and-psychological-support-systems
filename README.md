@@ -1,4 +1,14 @@
-# Digital-Mental-health-and-psychological-support-systems
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="Digital Mental Health Banner"/>
+</p>
+
+<h1 align="center">
+  🧠 Digital Mental Health and Psychological Support System
+</h1>
+
+<p align="center">
+  <b>AI-Powered Mental Wellness & Psychological Support Platform</b>
+</p>
 # 🧠 Digital Mental Health and Psychological Support System
 
 <p align="center">
